@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: product-db   # ✅ fixed: lowercase, no underscore
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: product-store-api   # ✅ fixed to match AppProject
+  source:
+    repoURL: https://github.com/sohampa/ProductApp-API
+    targetRevision: main
+    path: charts/mysql/mysql-chart
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
